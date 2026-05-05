@@ -343,25 +343,27 @@ body{background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif;m
 @keyframes notifSlideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
 
 /* Bell button in header */
-.notif-bell-wrap{position:relative;display:none;}
+.notif-bell-wrap{position:relative;display:none;align-items:center;}
 .notif-bell-btn{
   width:40px;height:40px;border-radius:12px;
   background:var(--dark3);border:1px solid var(--border);
-  color:var(--muted);cursor:pointer;font-size:18px;
+  color:var(--muted);cursor:pointer;
   display:flex;align-items:center;justify-content:center;
-  transition:all .2s;position:relative;
+  transition:all .2s;position:relative;outline:none;
 }
+.notif-bell-btn svg{width:20px;height:20px;stroke:currentColor;transition:stroke .2s;}
 .notif-bell-btn:hover{border-color:var(--gold);color:var(--gold);}
 .notif-bell-btn.has-unread{border-color:rgba(201,168,76,.5);color:var(--gold);animation:bellShake .6s ease;}
 .notif-badge{
-  position:absolute;top:-4px;right:-4px;
-  min-width:18px;height:18px;
+  position:absolute;top:-5px;right:-5px;
+  min-width:20px;height:20px;
   background:var(--red);border-radius:20px;
   font-size:10px;font-weight:700;color:#fff;
-  display:flex;align-items:center;justify-content:center;
-  padding:0 4px;border:2px solid var(--dark);
+  align-items:center;justify-content:center;
+  padding:0 5px;border:2.5px solid var(--dark);
   display:none;
 }
+.notif-badge.visible{display:flex;}
 
 /* Notification dropdown panel */
 .notif-panel{
@@ -502,12 +504,12 @@ body{background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif;m
       <!-- NOTIFICATION BELL (hanya untuk content_creator) -->
       <div class="notif-bell-wrap" id="notif-bell-wrap">
         <button class="notif-bell-btn" id="notif-bell-btn" onclick="toggleNotifPanel()" title="Notifikasi">
-          🔔
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="notif-badge" id="notif-badge"></span>
         </button>
         <div class="notif-panel" id="notif-panel">
           <div class="notif-panel-header">
-            <span class="notif-panel-title">🔔 Notifikasi</span>
+            <span class="notif-panel-title">Notifikasi</span>
             <button class="notif-mark-all" onclick="markAllRead()">Tandai Semua Dibaca</button>
           </div>
           <div class="notif-list" id="notif-list">
@@ -791,7 +793,7 @@ async function initApp(){
   // Tampilkan bell notif hanya untuk content_creator
   const bellWrap=document.getElementById('notif-bell-wrap');
   if(currentUser.role==='content_creator'){
-    bellWrap.style.display='block';
+    bellWrap.style.display='inline-flex';
     await loadNotifications();
     setupNotifRealtime();
   } else {
@@ -1528,13 +1530,14 @@ async function loadNotifications(){
 function updateNotifBadge(){
   const badge=document.getElementById('notif-badge');
   const btn=document.getElementById('notif-bell-btn');
+  if(!badge||!btn)return;
   const unread=allNotifications.filter(n=>!n.is_read).length;
   if(unread>0){
-    badge.textContent=unread>9?'9+':unread;
-    badge.style.display='flex';
+    badge.textContent=unread>99?'99+':unread;
+    badge.classList.add('visible');
     btn.classList.add('has-unread');
   } else {
-    badge.style.display='none';
+    badge.classList.remove('visible');
     btn.classList.remove('has-unread');
   }
 }
